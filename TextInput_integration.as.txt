@@ -1,0 +1,219 @@
+// ============================================================
+// Generic Adobe AIR / Feathers integration example
+// Rename otpInput and requestOtpFromServer() for your project.
+// ============================================================
+
+// 1) Imports
+import com.fdp.otp.SMSRetrieverANE;
+import com.fdp.otp.SMSRetrieverEvent;
+import starling.events.Event;
+
+// 2) Class fields
+private var smsRetriever:SMSRetrieverANE;
+private var pendingOtp:String;
+private var otpRequestSent:Boolean;
+
+// 3) Call once after the screen is initialized.
+private function initializeSmsRetriever():void
+{
+    smsRetriever = SMSRetrieverANE.instance;
+
+    if (!smsRetriever.isSupported)
+    {
+        trace("[OTP] SMS Retriever is unavailable.");
+        return;
+    }
+
+    smsRetriever.addEventListener(
+        SMSRetrieverEvent.STARTED,
+        smsRetrieverStartedHandler
+    );
+    smsRetriever.addEventListener(
+        SMSRetrieverEvent.MESSAGE,
+        smsRetrieverMessageHandler
+    );
+    smsRetriever.addEventListener(
+        SMSRetrieverEvent.TIMEOUT,
+        smsRetrieverTimeoutHandler
+    );
+    smsRetriever.addEventListener(
+        SMSRetrieverEvent.ERROR,
+        smsRetrieverErrorHandler
+    );
+
+    trace("[OTP] Host package:", smsRetriever.packageName);
+    trace("[OTP] App hashes:", smsRetriever.getAppHashes().join(", "));
+}
+
+// 4) Start Retriever first. Send the server request only after STARTED.
+private function requestOtp():void
+{
+    otpInput.text = "";
+    otpInput.visible = true;
+    otpInput.setFocus();
+    otpRequestSent = false;
+
+    if (smsRetriever != null && smsRetriever.isSupported)
+    {
+        var accepted:Boolean = smsRetriever.start();
+        trace("[OTP] start() accepted:", accepted);
+
+        if (accepted)
+        {
+            return;
+        }
+    }
+
+    // Manual-entry fallback when Retriever is unavailable.
+    sendOtpRequestOnce();
+}
+
+private function sendOtpRequestOnce():void
+{
+    if (otpRequestSent)
+    {
+        return;
+    }
+
+    otpRequestSent = true;
+    requestOtpFromServer();
+}
+
+// Replace with your HTTPS API call.
+private function requestOtpFromServer():void
+{
+    // Example: api.sendOtp(phoneInput.text);
+}
+
+// 5) Native event handlers
+private function smsRetrieverStartedHandler(
+    event:SMSRetrieverEvent
+):void
+{
+    trace("[OTP] Retriever started:", event.message);
+    sendOtpRequestOnce();
+}
+
+private function smsRetrieverMessageHandler(
+    event:SMSRetrieverEvent
+):void
+{
+    trace("[OTP] Raw SMS:", event.message);
+
+    var code:String = extractOtp(event.message, 5);
+    if (code == null)
+    {
+        trace("[OTP] Expected code was not found.");
+        return;
+    }
+
+    pendingOtp = code;
+    applyPendingOtp();
+}
+
+private function smsRetrieverTimeoutHandler(
+    event:SMSRetrieverEvent
+):void
+{
+    trace("[OTP] Timeout:", event.message);
+}
+
+private function smsRetrieverErrorHandler(
+    event:SMSRetrieverEvent
+):void
+{
+    trace("[OTP] Error:", event.message);
+
+    // Keep login usable with manual code entry.
+    sendOtpRequestOnce();
+}
+
+// 6) Put the code into your TextInput.
+private function applyPendingOtp():void
+{
+    if (pendingOtp == null || pendingOtp.length == 0 || otpInput == null)
+    {
+        return;
+    }
+
+    otpInput.visible = true;
+    otpInput.text = pendingOtp;
+    otpInput.setFocus();
+
+    // Useful when other logic listens for text changes.
+    otpInput.dispatchEventWith(Event.CHANGE);
+
+    trace("[OTP] TextInput filled:", pendingOtp);
+    pendingOtp = null;
+
+    // Optional: call your verification API here after testing.
+    // verifyOtp();
+}
+
+// 7) Extract an exact-length numeric OTP while preserving a leading zero.
+private function extractOtp(message:String, digits:int):String
+{
+    if (message == null || digits < 1 || digits > 12)
+    {
+        return null;
+    }
+
+    var normalized:String = normalizeOtpDigits(message);
+    var pattern:RegExp = new RegExp(
+        "(?:^|\\D)(\\d{" + digits + "})(?!\\d)"
+    );
+    var result:Array = normalized.match(pattern);
+
+    if (result == null || result.length < 2)
+    {
+        return null;
+    }
+
+    return String(result[1]);
+}
+
+// Supports Latin, Persian and Arabic-Indic digits.
+private function normalizeOtpDigits(value:String):String
+{
+    const persianDigits:String = "۰۱۲۳۴۵۶۷۸۹";
+    const arabicDigits:String = "٠١٢٣٤٥٦٧٨٩";
+
+    for (var i:int = 0; i < 10; i++)
+    {
+        value = value
+            .split(persianDigits.charAt(i))
+            .join(String(i));
+        value = value
+            .split(arabicDigits.charAt(i))
+            .join(String(i));
+    }
+
+    return value;
+}
+
+// 8) Cleanup when leaving the screen.
+private function disposeSmsRetriever():void
+{
+    if (smsRetriever == null)
+    {
+        return;
+    }
+
+    smsRetriever.stop();
+    smsRetriever.removeEventListener(
+        SMSRetrieverEvent.STARTED,
+        smsRetrieverStartedHandler
+    );
+    smsRetriever.removeEventListener(
+        SMSRetrieverEvent.MESSAGE,
+        smsRetrieverMessageHandler
+    );
+    smsRetriever.removeEventListener(
+        SMSRetrieverEvent.TIMEOUT,
+        smsRetrieverTimeoutHandler
+    );
+    smsRetriever.removeEventListener(
+        SMSRetrieverEvent.ERROR,
+        smsRetrieverErrorHandler
+    );
+}

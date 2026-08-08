@@ -1,0 +1,28 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+
+    // Resolve Android Gradle Plugin directly from Google's Maven artifact.
+    // This bypasses plugin-marker resolution failures on some networks.
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == 'com.android.library') {
+                useModule("com.android.tools.build:gradle:${requested.version}")
+            }
+        }
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "FDPOtpANE"
+include(":android")

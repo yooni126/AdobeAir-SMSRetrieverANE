@@ -1,0 +1,8 @@
+Extension ID: com.fdp.otp
+Java package: com.fdp.otp
+ActionScript package: com.fdp.otp
+Initializer: com.fdp.otp.SmsRetrieverExtension
+Output: build\FDPOtpANE.ane
+
+Version: 1.1.3
+Dependency: com.google.android.gms:play-services-auth-api-phone:18.3.1

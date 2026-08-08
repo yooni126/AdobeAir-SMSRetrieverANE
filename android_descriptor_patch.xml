@@ -1,0 +1,5 @@
+<!-- Add only to the <extensions> section of the Android descriptor. -->
+<extensionID>com.fdp.otp</extensionID>
+
+<!-- READ_SMS and RECEIVE_SMS are not required. -->
+<!-- No manifest receiver is required; the ANE registers it dynamically. -->

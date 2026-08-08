@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.library'
+}
+
+String airSdkPath = System.getenv('AIRSDK')
+if (airSdkPath == null || airSdkPath.trim().isEmpty()) {
+    throw new GradleException('AIRSDK environment variable is not set.')
+}
+
+int otpCompileSdk = (System.getenv('OTP_COMPILE_SDK') ?: '34') as int
+
+android {
+    namespace 'com.fdp.otp'
+    compileSdk otpCompileSdk
+    buildToolsVersion '34.0.0'
+
+    defaultConfig {
+        minSdk 23
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    // Native AIR bridge API. It is supplied by AIR at runtime.
+    compileOnly files("${airSdkPath}/lib/android/FlashRuntimeExtensions.jar")
+
+    // SMS Retriever API. Transitive Google Play services classes are resolved
+    // automatically from this single official dependency. The final AIR app receives
+    // the runtime dependency from platform.xml inside the ANE.
+    compileOnly 'com.google.android.gms:play-services-auth-api-phone:18.3.1'
+}

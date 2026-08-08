@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<platform xmlns="http://ns.adobe.com/air/extension/50.2">
+
+    <packagedDependencies />
+
+    <packagedResources />
+
+    <gradle>
+        <repositories>
+            <repository>google()</repository>
+            <repository>mavenCentral()</repository>
+        </repositories>
+
+        <dependencies>
+            <dependency>implementation 'com.google.android.gms:play-services-auth-api-phone:18.3.1'</dependency>
+        </dependencies>
+    </gradle>
+
+</platform>

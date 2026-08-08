@@ -1,0 +1,7 @@
+com.fdp.otp.android-pngs-0 G:\AppTools\ANE\FDPOtpANE_com.fdp.otp_v1.1.3\FDPOtpANE_v1.1.3\android\build\generated\res\pngs\release
+com.fdp.otp.android-resValues-1 G:\AppTools\ANE\FDPOtpANE_com.fdp.otp_v1.1.3\FDPOtpANE_v1.1.3\android\build\generated\res\resValues\release
+com.fdp.otp.android-mergeReleaseResources-2 G:\AppTools\ANE\FDPOtpANE_com.fdp.otp_v1.1.3\FDPOtpANE_v1.1.3\android\build\intermediates\incremental\release\mergeReleaseResources\merged.dir
+com.fdp.otp.android-mergeReleaseResources-3 G:\AppTools\ANE\FDPOtpANE_com.fdp.otp_v1.1.3\FDPOtpANE_v1.1.3\android\build\intermediates\incremental\release\mergeReleaseResources\stripped.dir
+com.fdp.otp.android-release-4 G:\AppTools\ANE\FDPOtpANE_com.fdp.otp_v1.1.3\FDPOtpANE_v1.1.3\android\build\intermediates\merged_res\release\mergeReleaseResources
+com.fdp.otp.android-main-5 G:\AppTools\ANE\FDPOtpANE_com.fdp.otp_v1.1.3\FDPOtpANE_v1.1.3\android\src\main\res
+com.fdp.otp.android-release-6 G:\AppTools\ANE\FDPOtpANE_com.fdp.otp_v1.1.3\FDPOtpANE_v1.1.3\android\src\release\res
